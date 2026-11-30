@@ -998,3 +998,294 @@ draw();
   window.__AESPA_MV = MV;
   var $=function(id){return document.getElementById(id)};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  var fmt=function(s){
+    if(!s) return "";
+    var d=new Date(s+"T00:00:00");
+    return isNaN(d)?s:d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  };
+  function videoId(url){var m=(url||"").match(/[?&]v=([^&]+)/);return m?m[1]:"";}
+  function directVideoUrl(x){return x&&x.url?x.url:"";}
+  var state={
+    mvTab:"all",mvEra:"all",mvYear:"all",mvVisible:12
+  };
+
+  function uniq(a){return Array.from(new Set(a.filter(Boolean))).sort(function(x,y){
+    return String(x).localeCompare(String(y),undefined,{numeric:true})
+  })}
+
+  function fillSelect(id,values,allLabel){
+    var el=$(id); if(!el) return;
+    el.innerHTML='<option value="all">'+esc(allLabel||"All")+'</option>'+
+      values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("");
+  }
+
+  function renderMv(){
+    var eras=uniq(MV.map(function(x){return x.era}));
+    var years=uniq(MV.map(function(x){return x.year}));
+    fillSelect("mvera",eras,"All eras");
+    fillSelect("mvyear",years,"All years");
+    $("mvera").value=state.mvEra;
+    $("mvyear").value=state.mvYear;
+
+    var filtered=MV.filter(function(x){
+      return (state.mvTab==="all"||x.era===state.mvTab) &&
+             (state.mvEra==="all"||x.era===state.mvEra) &&
+             (state.mvYear==="all"||String(x.year)===String(state.mvYear));
+    });
+    var visible=filtered.slice(0,state.mvVisible);
+    $("mvtabs").innerHTML=['all'].concat(uniq(MV.map(function(x){return x.era}))).map(function(t){
+      return '<button class="tab" aria-pressed="'+(state.mvTab===t)+'" data-v="'+esc(t)+'">'+esc(t==="all"?"All MVs":t)+'</button>';
+    }).join("");
+    $("mvcount").textContent=filtered.length+" MVs";
+    $("mvsummary").textContent="Official MV archive";
+
+    $("mvlist").innerHTML=visible.length?visible.map(function(x){
+      var vid=videoId(x.url),thumb=vid?'https://i.ytimg.com/vi/'+vid+'/maxresdefault.jpg':'';
+      return '<article class="media-card">'+
+        '<div class="media-thumb mv-thumb">'+(thumb?'<img src="'+thumb+'" alt="'+esc(x.title)+' MV thumbnail" loading="lazy" onerror="this.onerror=null;this.src=&quot;https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg&quot;">':'')+'<div class="mv-overlay"><small>MV</small><span class="year">'+x.year+'</span><b>'+esc(x.title)+'</b></div></div>'+
+        '<div class="media-body">'+
+        '<div class="media-kicker"><span class="tag">Music Video</span><span class="tag">'+esc(x.era)+'</span></div>'+
+        '<h3>'+esc(x.title)+'</h3>'+
+        '<div class="media-meta">'+esc(x.year)+' · aespa</div>'+
+        '<div class="media-actions"><button class="btn main media-open" data-kind="mv" data-i="'+MV.indexOf(x)+'">Open</button>'+
+        (x.url?'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Open on YouTube</a>':'')+'</div>'+
+        '</div></article>';
+    }).join(""):'<div class="media-empty">No MVs match these filters.</div>';
+    $("mvmore").style.display=filtered.length>state.mvVisible?"inline-block":"none";
+  }
+
+  function openMedia(i){
+    var x=MV[i];
+    var url=directVideoUrl(x);
+    var title=x.title;
+    var info='<span class="tag">Music Video</span><span class="tag">'+esc(x.era)+'</span><span class="tag">'+esc(x.year)+'</span>';
+    var vid=url?videoId(url):null;
+    var thumb=vid?'https://i.ytimg.com/vi/'+vid+'/maxresdefault.jpg':'';
+    var player=url
+      ? '<a class="yt-local-preview" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+esc(title)+' on YouTube"><img src="'+thumb+'" alt="'+esc(title)+' MV thumbnail" onerror="this.onerror=null;this.src=&quot;https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg&quot;"><span class="yt-play">▶</span><span class="yt-local-label">Open video on YouTube</span></a>'
+      : '<div class="player-empty"><div><p style="margin:0 0 12px">Exact video link not verified yet.</p><span class="dim">No generic YouTube search is used for this entry.</span></div></div>';
+    var openLink=url?'<a class="btn main" href="'+url+'" target="_blank" rel="noopener noreferrer">Open on YouTube</a>':'';
+    $("mediadbody").innerHTML=
+      '<h2 style="font-size:26px">'+esc(title)+'</h2>'+
+      '<div class="media-kicker">'+info+'</div>'+
+      '<div class="media-player">'+player+'</div>'+openLink+
+      '<dl><dt>Song / video</dt><dd>'+esc(x.title)+'</dd><dt>Year</dt><dd>'+esc(x.year)+'</dd><dt>Era</dt><dd>'+esc(x.era)+'</dd></dl>'+
+      (x.note?'<p>'+esc(x.note)+'</p>':'');
+    $("mediadlg").showModal();
+  }
+
+  $("mvtabs").onclick=function(e){
+    var b=e.target.closest(".tab"); if(b){state.mvTab=b.dataset.v;state.mvVisible=12;renderMv()}
+  };
+
+  // Functional Era + Year dropdown filters
+  $("mvera").addEventListener("change",function(e){
+    state.mvEra=e.target.value || "all";
+    state.mvVisible=12;
+    renderMv();
+  });
+  $("mvyear").addEventListener("change",function(e){
+    state.mvYear=e.target.value || "all";
+    state.mvVisible=12;
+    renderMv();
+  });
+
+  $("mvmore").onclick=function(){
+    state.mvVisible+=12;renderMv();
+  };
+
+  $("mvlist").onclick=function(e){
+    var b=e.target.closest(".media-open");if(b)openMedia(+b.dataset.i);
+  };
+  $("mediaclose").onclick=function(){$("mediadlg").close()};
+  $("mediadlg").addEventListener("click",function(e){if(e.target===$("mediadlg"))$("mediadlg").close()});
+
+  renderMv();
+})();
+</script>
+<script>
+/* master search */
+(function(){
+  var input=document.getElementById("masterquery");
+  var type=document.getElementById("mastertype");
+  var out=document.getElementById("searchresults");
+  var count=document.getElementById("searchcount");
+  if(!input||!type||!out||!count) return;
+
+  function text(v){return String(v==null?"":v)}
+  function norm(v){return text(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+  function esc(v){return text(v).replace(/[&<>\"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function cleanJoin(a){return a.filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" · ")}
+
+  function makeIndex(){
+    var items=[];
+
+    if(typeof M!="undefined" && Array.isArray(M)){
+      M.forEach(function(m){
+        items.push({type:"member",title:m.n,meta:cleanJoin([m.real,m.pos,m.nat]),search:cleanJoin([m.n,m.real,m.pos,m.nat,m.id]),href:"#members"});
+      });
+    }
+
+    if(typeof S!="undefined" && Array.isArray(S)){
+      S.forEach(function(x){
+        items.push({
+          type:"music",
+          title:x.t,
+          meta:cleanJoin([x.rel,x.y,x.l,(x.m||[]).join(", "),(x.g||[]).join(", ")]),
+          search:cleanJoin([x.t,x.rel,x.y,x.l,(x.m||[]).join(" "),(x.g||[]).join(" "),x.k,x.n]),
+          href:"#music"
+        });
+      });
+    }
+
+    if(Array.isArray(window.__AESPA_MV)){
+      window.__AESPA_MV.forEach(function(x){
+        items.push({
+          type:"mv",
+          title:x.title,
+          meta:cleanJoin([x.year,x.era,x.member,x.type]),
+          search:cleanJoin([x.title,x.year,x.era,x.member,x.type,x.query]),
+          href:"#mvs"
+        });
+      });
+    }
+
+    var sectionMap={
+      lore:{title:"Lore",label:"Lore"},
+      timeline:{title:"Lore timeline",label:"Timeline"},
+      eras:{title:"Eras",label:"Eras"},
+      achievements:{title:"Achievements",label:"Achievements"},
+      fashion:{title:"Fashion",label:"Fashion"},
+      calendar:{title:"Calendar",label:"Calendar"},
+      news:{title:"News",label:"News"},
+      community:{title:"Community",label:"Community"},
+      games:{title:"Quiz & games",label:"Games"},
+      accounts:{title:"Official accounts",label:"Official Accounts"},
+      about:{title:"About / Site",label:"About"}
+    };
+    Object.keys(sectionMap).forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el) return;
+      var meta=sectionMap[id];
+      var h=el.querySelector("h2,h1");
+      var title=h?text(h.textContent).trim():meta.title;
+      var body=text(el.textContent).replace(/\s+/g," ").trim();
+      items.push({type:id,title:title,meta:"Open the "+meta.label+" section",search:cleanJoin([title,body,id,meta.label]),href:"#"+id});
+    });
+
+    return items;
+  }
+
+  var labels={member:"Member",music:"Music",mv:"Music Video",lore:"Lore",timeline:"Timeline",eras:"Eras",achievements:"Achievements",fashion:"Fashion",calendar:"Calendar",news:"News",community:"Community",games:"Games",accounts:"Official Accounts",about:"About"};
+
+  function render(){
+    var index=makeIndex();
+    var q=norm(input.value).trim();
+    var kind=type.value;
+
+    if(!q){
+      count.textContent="Start typing to search the database.";
+      out.innerHTML='<div class="search-empty">Try a member, song, album, era, music video, fashion entry or news topic.</div>';
+      return;
+    }
+
+    var parts=q.split(/\s+/).filter(Boolean);
+    var results=index.filter(function(item){
+      if(kind!=="all" && item.type!==kind) return false;
+      var hay=norm(item.search);
+      return parts.every(function(part){return hay.indexOf(part)>-1;});
+    });
+
+    results.sort(function(a,b){
+      var aq=norm(a.title), bq=norm(b.title);
+      var aExact=aq===q?0:(aq.indexOf(q)===0?1:(aq.indexOf(q)>-1?2:3));
+      var bExact=bq===q?0:(bq.indexOf(q)===0?1:(bq.indexOf(q)>-1?2:3));
+      return aExact-bExact || a.type.localeCompare(b.type) || a.title.localeCompare(b.title);
+    });
+
+    count.textContent=results.length+(results.length===1?" result":" results")+' for “'+input.value+'”';
+
+    out.innerHTML=results.length ? results.slice(0,80).map(function(r){
+      return '<a class="search-result" href="'+r.href+'">'+
+        '<div class="search-result-main"><h3 class="search-result-title">'+esc(r.title)+'</h3><p class="search-result-meta">'+esc(r.meta)+'</p></div>'+
+        '<span class="search-result-type">'+esc(labels[r.type]||r.type)+'</span>'+
+      '</a>';
+    }).join("") : '<div class="search-empty">No results found. Try another name, song, era, member, fashion topic or news topic.</div>';
+  }
+
+  input.addEventListener("input",render);
+  type.addEventListener("change",render);
+
+  out.addEventListener("click",function(e){
+    var a=e.target.closest("a.search-result");
+    if(a){
+      setTimeout(function(){window.scrollBy({top:-20,left:0,behavior:"smooth"})},0);
+    }
+  });
+
+  render();
+})();
+</script>
+<script>
+/* Mobile navigation: hide on downward scroll, reveal on upward scroll. */
+(function(){
+  var header = document.querySelector("header");
+  if (!header) return;
+
+  var mobile = window.matchMedia("(max-width: 700px)");
+  var lastY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var accumulated = 0;
+  var direction = 0;
+  var threshold = 4;
+
+  function getScrollY(){
+    return Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+  }
+
+  function updateNav(){
+    var currentY = getScrollY();
+
+    if (!mobile.matches){
+      header.classList.remove("nav-hidden");
+      accumulated = 0;
+      direction = 0;
+      lastY = currentY;
+      return;
+    }
+
+    if (currentY <= 8){
+      header.classList.remove("nav-hidden");
+      accumulated = 0;
+      direction = 0;
+      lastY = currentY;
+      return;
+    }
+
+    var delta = currentY - lastY;
+    lastY = currentY;
+
+    if (!delta) return;
+    var nextDirection = delta > 0 ? 1 : -1;
+    if (nextDirection !== direction){
+      direction = nextDirection;
+      accumulated = 0;
+    }
+    accumulated += Math.abs(delta);
+
+    if (accumulated >= threshold){
+      if (direction > 0) header.classList.add("nav-hidden");
+      else header.classList.remove("nav-hidden");
+      accumulated = 0;
+    }
+  }
+
+  window.addEventListener("scroll", updateNav, {passive:true});
+  document.addEventListener("scroll", updateNav, {passive:true, capture:true});
+  window.addEventListener("resize", updateNav, {passive:true});
+  if (mobile.addEventListener) mobile.addEventListener("change", updateNav);
+  else if (mobile.addListener) mobile.addListener(updateNav);
+  updateNav();
+})();
+</script>
+</body>
+</html>
