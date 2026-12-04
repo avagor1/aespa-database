@@ -617,6 +617,37 @@ drawM();drawC();drawMusic();
   }
   next();
 })();
+/* Explicit Apple Music album-art fallback for OST entries. */
+(function(){
+  var OST_ALBUM_ART={
+    "Hold On Tight":"Hold On Tight",
+    "We Go":"Pokémon 2023 Original TV Series Soundtrack Korea"
+  };
+  function normAlbum(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"")}
+  Object.keys(OST_ALBUM_ART).forEach(function(track){
+    var expected=OST_ALBUM_ART[track], cb="aespaOstArt_"+Math.random().toString(36).slice(2);
+    window[cb]=function(payload){
+      try{
+        var results=(payload&&payload.results)||[], hit=null;
+        results.forEach(function(r){
+          var name=normAlbum(r.collectionName||"");
+          if(r.artworkUrl100 && (name===normAlbum(expected)||name.indexOf(normAlbum(expected))>-1)) hit=r;
+        });
+        if(hit){
+          var art=hit.artworkUrl100.replace(/^http:/,"https:").replace(/100x100bb/,'1000x1000bb').replace(/100x100-\d+/,'1000x1000-100');
+          S.forEach(function(x){if(normAlbum(x.t)===normAlbum(track)&&!x.art)x.art=art});
+          drawMusic();
+        }
+      }catch(e){}
+      try{delete window[cb]}catch(e){window[cb]=undefined}
+    };
+    var script=document.createElement("script");
+    script.async=true;
+    script.onerror=function(){try{delete window[cb]}catch(e){window[cb]=undefined}};
+    script.src="https://itunes.apple.com/search?term="+encodeURIComponent("aespa "+expected)+"&country=us&media=music&entity=album&limit=25&callback="+cb;
+    document.head.appendChild(script);
+  });
+})();
 /* particles */
 (function(){var c=$("bg"),x=c.getContext("2d"),P=[],w,h;function rs(){w=c.width=innerWidth;h=c.height=innerHeight}rs();addEventListener("resize",rs);
 var cols=["#22e5ff","#9b5cff","#ff3ea5","#c9d4ff"];for(var i=0;i<70;i++)P.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,v:Math.random()*.25+.05,c:cols[i%4]});
