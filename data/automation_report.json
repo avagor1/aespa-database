@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-03T05:04:00.703960+00:00",
+  "checked_at": "2026-12-04T05:58:20.569736+00:00",
   "sources_ok": 7,
   "sources_total": 7,
   "source_status": {
@@ -24,7 +24,7 @@
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1072 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1073 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
