@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import re
 import unicodedata
 from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
 from html import unescape
 from pathlib import Path
 from urllib.parse import quote, urljoin
@@ -31,7 +33,57 @@ SOURCES = {
     "weverse_shop": "https://shop.weverse.io/en/shop/MXN/artists/133/notices",
     "youtube_feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9GtSLeksfK4yuJ_g1lgQbg",
     "awards_wiki_raw": "https://en.wikipedia.org/w/index.php?title=List_of_awards_and_nominations_received_by_Aespa&action=raw",
+    # International monitoring feeds. Google News RSS is used as a discovery
+    # layer; every item is still filtered for aespa relevance before publishing.
+    "yna_culture": "https://en.yna.co.kr/RSS/culture.xml",
+    "global_soompi": "https://news.google.com/rss/search?q=aespa+site%3Asoompi.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_billboard": "https://news.google.com/rss/search?q=aespa+site%3Abillboard.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_nme": "https://news.google.com/rss/search?q=aespa+site%3Anme.com&hl=en-US&gl=GB&ceid=GB%3Aen",
+    "global_koreaherald": "https://news.google.com/rss/search?q=aespa+site%3Akoreaherald.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_joongang": "https://news.google.com/rss/search?q=aespa+site%3Akoreajoongangdaily.joins.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_scmp": "https://news.google.com/rss/search?q=aespa+site%3Ascmp.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_forbes": "https://news.google.com/rss/search?q=aespa+site%3Aforbes.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_thr": "https://news.google.com/rss/search?q=aespa+site%3Ahollywoodreporter.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_vogue": "https://news.google.com/rss/search?q=aespa+site%3Avogue.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_wwd": "https://news.google.com/rss/search?q=aespa+site%3Awwd.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_livenation": "https://news.google.com/rss/search?q=aespa+site%3Alivenationentertainment.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_sm": "https://news.google.com/rss/search?q=aespa+site%3Asmentertainment.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_warner": "https://news.google.com/rss/search?q=aespa+site%3Awmg.jp&hl=en-US&gl=JP&ceid=JP%3Aen",
+    "global_charts": "https://news.google.com/rss/search?q=aespa+(site%3Acirclechart.kr+OR+site%3Ahanteochart.com+OR+site%3Amelon.com)&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_awards": "https://news.google.com/rss/search?q=aespa+(site%3Agoldendisc.co.kr+OR+site%3Amelon.com+OR+site%3Amnetplus.world)&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_fashion": "https://news.google.com/rss/search?q=aespa+(site%3Awkorea.com+OR+site%3Aelle.co.kr+OR+site%3Abusinessoffashion.com+OR+site%3Aprada.com+OR+site%3Agucci.com+OR+site%3Aloewe.com+OR+site%3Achanel.com+OR+site%3Aralphlauren.com+OR+site%3Amarkandlona.com)&hl=en-US&gl=US&ceid=US%3Aen",
 }
+
+SOURCE_META = {
+    "aj": ("aespa Japan Official", "https://aespa-official.jp/news/"),
+    "gyn": ("Yonhap News Agency", "https://en.yna.co.kr/channel/index"),
+    "gsp": ("Soompi", "https://www.soompi.com/"),
+    "gbb": ("Billboard", "https://www.billboard.com/"),
+    "gnm": ("NME", "https://www.nme.com/"),
+    "gkh": ("The Korea Herald", "https://www.koreaherald.com/"),
+    "gkj": ("Korea JoongAng Daily", "https://koreajoongangdaily.joins.com/"),
+    "gsc": ("South China Morning Post", "https://www.scmp.com/"),
+    "gfo": ("Forbes", "https://www.forbes.com/"),
+    "gth": ("The Hollywood Reporter", "https://www.hollywoodreporter.com/"),
+    "gvg": ("Vogue", "https://www.vogue.com/"),
+    "gww": ("WWD", "https://wwd.com/"),
+    "gln": ("Live Nation", "https://www.livenation.com/"),
+    "gsm": ("SM Entertainment", "https://www.smentertainment.com/"),
+    "gwm": ("Warner Music Japan", "https://wmg.jp/aespa/"),
+    "gch": ("Official music charts (Circle / Hanteo / Melon)", "https://circlechart.kr/"),
+    "gaw": ("Official award organizers (Golden Disc / MMA / MAMA)", "https://www.goldendisc.co.kr/"),
+    "gfa": ("Fashion publications and brand news", "https://www.wkorea.com/"),
+}
+
+FEED_SOURCE_KEYS = {
+    "yna_culture": "gyn", "global_soompi": "gsp", "global_billboard": "gbb",
+    "global_nme": "gnm", "global_koreaherald": "gkh", "global_joongang": "gkj",
+    "global_scmp": "gsc", "global_forbes": "gfo", "global_thr": "gth",
+    "global_vogue": "gvg", "global_wwd": "gww", "global_livenation": "gln",
+    "global_sm": "gsm", "global_warner": "gwm", "global_charts": "gch",
+    "global_awards": "gaw", "global_fashion": "gfa",
+}
+
 
 
 def fetch(
@@ -113,6 +165,10 @@ def fetch_via_jina(url: str, timeout: int = 45) -> str:
 
 def fetch_source(key: str, url: str) -> tuple[str, str]:
     """Fetch a configured source and fall back through Jina for aespa Japan pages."""
+    if key in FEED_SOURCE_KEYS:
+        # RSS discovery feeds are optional: keep the daily workflow bounded if
+        # Google News or a publisher is temporarily slow.
+        return fetch(url, attempts=1, timeout=12), "direct"
     if key.startswith("jp_"):
         # These three pages repeatedly time out from GitHub runners. Use a short
         # direct attempt first, then a server-side Reader fallback so a daily run
@@ -128,7 +184,7 @@ def fetch_source(key: str, url: str) -> tuple[str, str]:
                 ) from jina_error
 
     accept = "application/json,text/plain,*/*" if key.endswith("api") else "text/html,application/xml;q=0.9,*/*;q=0.8"
-    return fetch(url, accept=accept, attempts=3, timeout=60), "direct"
+    return fetch(url, accept=accept, attempts=1, timeout=20), "direct"
 
 def clean_text(value: str) -> str:
     value = re.sub(r"<script[\s\S]*?</script>", " ", value, flags=re.I)
@@ -233,6 +289,54 @@ def parse_jp_news(content: str) -> list[dict]:
     out.sort(key=lambda x: x["date"], reverse=True)
     return out
 
+def parse_rss_news(xml_text: str, source_key: str) -> list[dict]:
+    """Parse RSS/Atom discovery feeds and keep only clearly aespa-related items."""
+    root = ET.fromstring(xml_text)
+    items = root.findall(".//item")
+    atom_ns = {"a": "http://www.w3.org/2005/Atom"}
+    if not items:
+        items = root.findall("a:entry", atom_ns)
+    out, seen = [], set()
+    label, _ = SOURCE_META[source_key]
+    for item in items:
+        title = clean_text(item.findtext("title", ""))
+        if not title:
+            title = clean_text(item.findtext("a:title", "", atom_ns))
+        desc = clean_text(item.findtext("description", ""))
+        if not desc:
+            desc = clean_text(item.findtext("a:summary", "", atom_ns))
+        link = item.findtext("link", "")
+        if not link:
+            link_el = item.find("a:link", atom_ns)
+            link = link_el.attrib.get("href", "") if link_el is not None else ""
+        published = item.findtext("pubDate", "") or item.findtext("published", "") or item.findtext("updated", "")
+        if not title or not link:
+            continue
+        # Search feeds sometimes return a similarly named artist/member. Require
+        # aespa in the headline or in a substantial description, not just source tags.
+        if "aespa" not in norm(title) and "aespa" not in norm(desc):
+            continue
+        try:
+            dt = parsedate_to_datetime(published) if published else None
+            if dt is None:
+                dt = datetime.fromisoformat(published.replace("Z", "+00:00"))
+            date_ = dt.date().isoformat()
+            age_days = (date.today() - dt.date()).days
+            if age_days < -2 or age_days > 60:
+                continue
+        except Exception:
+            continue
+        key = (source_key, norm(title), link)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"date": date_, "title": title, "url": link,
+                    "description": desc[:420], "source": label,
+                    "source_key": source_key})
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out
+
+
 def classify_news(title: str) -> str:
     t = norm(title)
     if any(x in t for x in ("tour", "concert", "live", "fan meeting", "festival", "ツアー", "ライブ", "公演", "ファンミーティング")):
@@ -307,7 +411,10 @@ def update_news(html: str, items: list[dict]) -> tuple[str, int]:
         key = norm(item["title"])
         if key in existing:
             continue
-        add.append([classify_news(item["title"]), item["date"], item["title"], "Official update from aespa Japan.", "aj"])
+        source_key = item.get("source_key", "aj")
+        source_label = item.get("source", SOURCE_META.get(source_key, ("aespa source", ""))[0])
+        description = item.get("description") or ("Official update from aespa Japan." if source_key == "aj" else f"Reported by {source_label}.")
+        add.append([classify_news(item["title"]), item["date"], item["title"], description, source_key])
         existing.add(key)
 
     if not add:
@@ -315,7 +422,11 @@ def update_news(html: str, items: list[dict]) -> tuple[str, int]:
 
     sr_obj = parse_js_source_map(sr.group(1))
     sr_obj["aj"] = ["aespa Japan Official", SOURCES["jp_news"]]
-    merged = (add + data)[:200]
+    for item in items:
+        sk = item.get("source_key", "aj")
+        if sk in SOURCE_META:
+            sr_obj[sk] = list(SOURCE_META[sk])
+    merged = (add + data)[:260]
     block = re.sub(r"var\s+SR\s*=\s*\{.*?\};", "var SR=" + js_json(sr_obj) + ";", block, count=1, flags=re.S)
     block = re.sub(r"var\s+D\s*=\s*\[.*?\];", "var D=" + js_json(merged) + ";", block, count=1, flags=re.S)
     return html[:start] + block + html[end:], len(add)
@@ -336,7 +447,9 @@ def parse_youtube_feed(xml_text: str) -> list[dict]:
         if not title or not vid:
             continue
         low = norm(title)
-        likely = (" mv" in f" {low}" or "music video" in low or "mv" == low[-2:]) and not any(x in low for x in ("teaser", "behind", "making", "reaction", "performance", "dance practice", "live", "shorts"))
+        has_mv = any(x in low for x in (" mv", "music video", "m/v", "official video", "뮤직비디오")) or low.endswith("mv")
+        excluded = any(x in low for x in ("teaser", "behind", "making", "reaction", "performance", "dance practice", "live", "shorts", "highlight medley", "track video", "visualizer", "audio"))
+        likely = has_mv and not excluded
         out.append({
             "title": title,
             "video_id": vid,
@@ -945,12 +1058,19 @@ def update_fashion(html: str, news: list[dict]) -> tuple[str, int]:
         key = norm(n["title"])
         if key in existing:
             continue
-        add.append([fashion_category(n["title"]), n["date"], n["title"], "Official update from aespa Japan.", "aj", fashion_member(n["title"])])
+        source_key = n.get("source_key", "aj")
+        source_label = n.get("source", SOURCE_META.get(source_key, ("aespa source", ""))[0])
+        description = n.get("description") or ("Official update from aespa Japan." if source_key == "aj" else f"Reported by {source_label}.")
+        add.append([fashion_category(n["title"]), n["date"], n["title"], description, source_key, fashion_member(n["title"])])
         existing.add(key)
     if not add:
         return html, 0
     sr["aj"] = ["aespa Japan Official", SOURCES["jp_news"]]
-    merged = (add + data)[:140]
+    for item in news:
+        sk = item.get("source_key", "aj")
+        if sk in SOURCE_META:
+            sr[sk] = list(SOURCE_META[sk])
+    merged = (add + data)[:180]
     block = re.sub(r"var\s+SR\s*=\s*\{.*?\};", "var SR=" + js_json(sr) + ";", block, count=1, flags=re.S)
     block = re.sub(r"var\s+D\s*=\s*\[.*?\];", "var D=" + js_json(merged) + ";", block, count=1, flags=re.S)
     return html[:start] + block + html[end:], len(add)
@@ -965,7 +1085,7 @@ def parse_awards_wikitext(payload: str) -> list[dict]:
     wikitext = data["parse"]["wikitext"]["*"]
     out = []
     current_year = None
-    current_award = ""
+    target_year = str(datetime.now().year)
     for line in wikitext.splitlines():
         m = re.search(r"\|\s*(20\d{2})\s*\|", line)
         if m:
@@ -977,11 +1097,11 @@ def parse_awards_wikitext(payload: str) -> list[dict]:
         cols = [c.strip() for c in line.strip().strip("|").split("||")]
         joined = " | ".join(cols)
         low = norm(joined)
-        if current_year != "2026":
+        if current_year != target_year:
             continue
         if any(x in low for x in ("won", "nominated", "pending")):
             out.append({
-                "year": "2026",
+                "year": target_year,
                 "text": re.sub(r"\{\{[^}]+\}\}", "", joined).strip(),
             })
     # Deduplicate + require substantive content.
@@ -1009,10 +1129,10 @@ def update_awards(html: str, awards: list[dict]) -> tuple[str, int]:
     existing = {norm(x[2]) for x in data if isinstance(x, list) and len(x) >= 3}
     add = []
     for a in awards:
-        title = f"2026 award update: {a['text']}"
+        title = f"{a['year']} award update: {a['text']}"
         if norm(title) in existing:
             continue
-        add.append(["aw", "2026", title, "Parsed from the current awards reference; verify against the award organizer before treating it as final.", "wa"])
+        add.append(["aw", a["year"], title, "Parsed from the awards reference; verify against the award organizer before treating it as final.", "wa"])
         existing.add(norm(title))
     if not add:
         return html, 0
@@ -1046,6 +1166,7 @@ def main() -> None:
         "sources_ok": 0,
         "sources_total": len(SOURCES),
         "source_status": {},
+        "source_urls": SOURCES,
         "errors": [],
         "candidates": {},
         "skipped": {},
@@ -1053,15 +1174,35 @@ def main() -> None:
         "applied": {},
     }
 
-    raw = {}
-    for key, url in SOURCES.items():
+    # Keep every monitored publisher available as a clickable citation in the
+    # News and Fashion panels, even before its first item is published.
+    for marker in ("/* news */", "/* fashion */"):
         try:
-            raw[key], mode = fetch_source(key, url)
-            report["sources_ok"] += 1
-            report["source_status"][key] = "ok" if mode == "direct" else "ok_via_jina"
+            st, en, blk = find_script_block(html, marker)
+            match = re.search(r"var\s+SR\s*=\s*(\{.*?\});", blk, re.S)
+            if match:
+                smap = parse_js_source_map(match.group(1))
+                for sk, meta in SOURCE_META.items():
+                    smap[sk] = list(meta)
+                blk = re.sub(r"var\s+SR\s*=\s*\{.*?\};", "var SR=" + js_json(smap) + ";", blk, count=1, flags=re.S)
+                html = html[:st] + blk + html[en:]
         except Exception as exc:
-            report["source_status"][key] = "error"
-            report["errors"].append({"source": key, "error": str(exc)})
+            report["errors"].append({"source": marker.strip("/* "), "error": str(exc)})
+
+    raw = {}
+    # Fetch independent sources concurrently. A slow publisher must not make a
+    # daily run wait through every other publisher's timeout sequentially.
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futures = {pool.submit(fetch_source, key, url): key for key, url in SOURCES.items()}
+        for future in as_completed(futures):
+            key = futures[future]
+            try:
+                raw[key], mode = future.result()
+                report["sources_ok"] += 1
+                report["source_status"][key] = "ok" if mode == "direct" else "ok_via_jina"
+            except Exception as exc:
+                report["source_status"][key] = "error"
+                report["errors"].append({"source": key, "error": str(exc)})
 
     # Each section below is wrapped in try/except: one broken section (a data
     # format change on a source, a malformed block) must not stop the others
@@ -1074,10 +1215,26 @@ def main() -> None:
     jp_news = []
     try:
         jp_news = parse_jp_news(raw["jp_news"]) if "jp_news" in raw else []
-        report["candidates"]["news"] = len(jp_news)
+        international_news = []
+        for feed_key, source_key in FEED_SOURCE_KEYS.items():
+            if feed_key in raw:
+                try:
+                    international_news.extend(parse_rss_news(raw[feed_key], source_key))
+                except Exception as feed_error:
+                    report["errors"].append({"source": feed_key + "_parse", "error": str(feed_error)})
+        all_news = jp_news + international_news
+        # Deduplicate same headline across feeds, keeping the first source.
+        deduped_news, seen_headlines = [], set()
+        for item in sorted(all_news, key=lambda x: x["date"], reverse=True):
+            k = norm(item["title"])
+            if k not in seen_headlines:
+                seen_headlines.add(k)
+                deduped_news.append(item)
+        report["candidates"]["news"] = len(deduped_news)
+        report["news_by_source"] = {key: sum(1 for x in deduped_news if x.get("source_key") == sk) for key, sk in FEED_SOURCE_KEYS.items()}
         n = 0
-        if not args.dry_run and jp_news:
-            html, n = update_news(html, jp_news)
+        if not args.dry_run and deduped_news:
+            html, n = update_news(html, deduped_news)
         report["applied"]["news_added"] = n
     except Exception as exc:
         report["errors"].append({"source": "news_update", "error": str(exc)})
@@ -1131,7 +1288,7 @@ def main() -> None:
 
     # Fashion from clearly fashion-related official Japan news.
     try:
-        fashion = [x for x in jp_news if fashion_candidate(x["title"])]
+        fashion = [x for x in deduped_news if fashion_candidate(x["title"])]
         report["candidates"]["fashion"] = len(fashion)
         n = 0
         if not args.dry_run and fashion:
