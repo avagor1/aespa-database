@@ -1,41 +1,103 @@
 {
-  "checked_at": "2026-12-04T05:58:20.569736+00:00",
-  "sources_ok": 7,
-  "sources_total": 7,
+  "checked_at": "2026-12-05T14:23:40.072313+00:00",
+  "sources_ok": 24,
+  "sources_total": 24,
   "source_status": {
-    "jp_news": "ok",
-    "jp_discography": "ok",
-    "jp_schedule": "ok",
-    "weverse": "ok",
-    "weverse_shop": "ok",
     "youtube_feed": "ok",
-    "awards_wiki_raw": "ok"
+    "awards_wiki_raw": "ok",
+    "weverse_shop": "ok",
+    "global_soompi": "ok",
+    "global_billboard": "ok",
+    "global_nme": "ok",
+    "global_koreaherald": "ok",
+    "global_joongang": "ok",
+    "jp_schedule": "ok",
+    "jp_news": "ok",
+    "global_wwd": "ok",
+    "global_scmp": "ok",
+    "weverse": "ok",
+    "global_livenation": "ok",
+    "global_vogue": "ok",
+    "global_thr": "ok",
+    "global_sm": "ok",
+    "global_warner": "ok",
+    "yna_culture": "ok",
+    "jp_discography": "ok",
+    "global_fashion": "ok",
+    "global_charts": "ok",
+    "global_awards": "ok",
+    "global_forbes": "ok"
+  },
+  "source_urls": {
+    "jp_news": "https://aespa-official.jp/news/",
+    "jp_discography": "https://aespa-official.jp/discography/",
+    "jp_schedule": "https://aespa-official.jp/schedule/",
+    "weverse": "https://weverse.io/aespa/notice",
+    "weverse_shop": "https://shop.weverse.io/en/shop/MXN/artists/133/notices",
+    "youtube_feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9GtSLeksfK4yuJ_g1lgQbg",
+    "awards_wiki_raw": "https://en.wikipedia.org/w/index.php?title=List_of_awards_and_nominations_received_by_Aespa&action=raw",
+    "yna_culture": "https://en.yna.co.kr/RSS/culture.xml",
+    "global_soompi": "https://news.google.com/rss/search?q=aespa+site%3Asoompi.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_billboard": "https://news.google.com/rss/search?q=aespa+site%3Abillboard.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_nme": "https://news.google.com/rss/search?q=aespa+site%3Anme.com&hl=en-US&gl=GB&ceid=GB%3Aen",
+    "global_koreaherald": "https://news.google.com/rss/search?q=aespa+site%3Akoreaherald.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_joongang": "https://news.google.com/rss/search?q=aespa+site%3Akoreajoongangdaily.joins.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_scmp": "https://news.google.com/rss/search?q=aespa+site%3Ascmp.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_forbes": "https://news.google.com/rss/search?q=aespa+site%3Aforbes.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_thr": "https://news.google.com/rss/search?q=aespa+site%3Ahollywoodreporter.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_vogue": "https://news.google.com/rss/search?q=aespa+site%3Avogue.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_wwd": "https://news.google.com/rss/search?q=aespa+site%3Awwd.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_livenation": "https://news.google.com/rss/search?q=aespa+site%3Alivenationentertainment.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_sm": "https://news.google.com/rss/search?q=aespa+site%3Asmentertainment.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_warner": "https://news.google.com/rss/search?q=aespa+site%3Awmg.jp&hl=en-US&gl=JP&ceid=JP%3Aen",
+    "global_charts": "https://news.google.com/rss/search?q=aespa+(site%3Acirclechart.kr+OR+site%3Ahanteochart.com+OR+site%3Amelon.com)&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_awards": "https://news.google.com/rss/search?q=aespa+(site%3Agoldendisc.co.kr+OR+site%3Amelon.com+OR+site%3Amnetplus.world)&hl=en-US&gl=US&ceid=US%3Aen",
+    "global_fashion": "https://news.google.com/rss/search?q=aespa+(site%3Awkorea.com+OR+site%3Aelle.co.kr+OR+site%3Abusinessoffashion.com+OR+site%3Aprada.com+OR+site%3Agucci.com+OR+site%3Aloewe.com+OR+site%3Achanel.com+OR+site%3Aralphlauren.com+OR+site%3Amarkandlona.com)&hl=en-US&gl=US&ceid=US%3Aen"
   },
   "errors": [],
   "candidates": {
-    "news": 20,
+    "news": 36,
     "mvs": 0,
     "music_releases": 0,
     "calendar": 0,
-    "fashion": 2,
+    "fashion": 1,
     "awards": 0
   },
   "skipped": {
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1073 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1074 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
   "added_titles": {},
   "applied": {
-    "news_added": 0,
+    "news_added": 19,
     "mvs_added": 0,
     "music_releases_added": 0,
     "calendar_events_added": 0,
     "fashion_entries_added": 0,
     "awards_entries_added": 0,
-    "index_updated": false
+    "index_updated": true
+  },
+  "news_by_source": {
+    "yna_culture": 1,
+    "global_soompi": 2,
+    "global_billboard": 4,
+    "global_nme": 0,
+    "global_koreaherald": 5,
+    "global_joongang": 0,
+    "global_scmp": 0,
+    "global_forbes": 0,
+    "global_thr": 1,
+    "global_vogue": 2,
+    "global_wwd": 0,
+    "global_livenation": 0,
+    "global_sm": 0,
+    "global_warner": 0,
+    "global_charts": 1,
+    "global_awards": 0,
+    "global_fashion": 0
   }
 }
