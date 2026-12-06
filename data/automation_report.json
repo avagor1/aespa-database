@@ -1,31 +1,31 @@
 {
-  "checked_at": "2026-12-05T14:23:40.072313+00:00",
+  "checked_at": "2026-12-06T14:26:22.189708+00:00",
   "sources_ok": 24,
   "sources_total": 24,
   "source_status": {
     "youtube_feed": "ok",
     "awards_wiki_raw": "ok",
     "weverse_shop": "ok",
-    "global_soompi": "ok",
     "global_billboard": "ok",
-    "global_nme": "ok",
-    "global_koreaherald": "ok",
+    "global_soompi": "ok",
     "global_joongang": "ok",
-    "jp_schedule": "ok",
     "jp_news": "ok",
-    "global_wwd": "ok",
-    "global_scmp": "ok",
+    "jp_schedule": "ok",
+    "global_koreaherald": "ok",
     "weverse": "ok",
+    "global_nme": "ok",
+    "global_wwd": "ok",
     "global_livenation": "ok",
+    "global_warner": "ok",
+    "global_scmp": "ok",
+    "jp_discography": "ok",
+    "global_sm": "ok",
     "global_vogue": "ok",
     "global_thr": "ok",
-    "global_sm": "ok",
-    "global_warner": "ok",
-    "yna_culture": "ok",
-    "jp_discography": "ok",
-    "global_fashion": "ok",
     "global_charts": "ok",
+    "global_fashion": "ok",
     "global_awards": "ok",
+    "yna_culture": "ok",
     "global_forbes": "ok"
   },
   "source_urls": {
@@ -56,7 +56,7 @@
   },
   "errors": [],
   "candidates": {
-    "news": 36,
+    "news": 35,
     "mvs": 0,
     "music_releases": 0,
     "calendar": 0,
@@ -67,24 +67,24 @@
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1074 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1075 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
   "added_titles": {},
   "applied": {
-    "news_added": 19,
+    "news_added": 0,
     "mvs_added": 0,
     "music_releases_added": 0,
     "calendar_events_added": 0,
     "fashion_entries_added": 0,
     "awards_entries_added": 0,
-    "index_updated": true
+    "index_updated": false
   },
   "news_by_source": {
     "yna_culture": 1,
     "global_soompi": 2,
-    "global_billboard": 4,
+    "global_billboard": 3,
     "global_nme": 0,
     "global_koreaherald": 5,
     "global_joongang": 0,
