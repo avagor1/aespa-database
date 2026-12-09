@@ -1,30 +1,30 @@
 {
-  "checked_at": "2026-12-08T16:45:00.082771+00:00",
+  "checked_at": "2026-12-09T18:58:53.376455+00:00",
   "sources_ok": 24,
   "sources_total": 24,
   "source_status": {
     "youtube_feed": "ok",
     "awards_wiki_raw": "ok",
-    "weverse_shop": "ok",
-    "global_soompi": "ok",
-    "global_nme": "ok",
     "global_billboard": "ok",
-    "global_koreaherald": "ok",
+    "global_soompi": "ok",
+    "weverse_shop": "ok",
     "jp_schedule": "ok",
+    "global_koreaherald": "ok",
     "global_joongang": "ok",
+    "weverse": "ok",
+    "global_nme": "ok",
+    "yna_culture": "ok",
     "global_livenation": "ok",
     "global_wwd": "ok",
-    "weverse": "ok",
-    "global_thr": "ok",
     "global_scmp": "ok",
-    "global_vogue": "ok",
     "jp_discography": "ok",
-    "jp_news": "ok",
-    "yna_culture": "ok",
     "global_warner": "ok",
+    "global_vogue": "ok",
+    "global_thr": "ok",
     "global_sm": "ok",
-    "global_charts": "ok",
+    "jp_news": "ok",
     "global_fashion": "ok",
+    "global_charts": "ok",
     "global_awards": "ok",
     "global_forbes": "ok"
   },
@@ -56,7 +56,7 @@
   },
   "errors": [],
   "candidates": {
-    "news": 35,
+    "news": 34,
     "mvs": 0,
     "music_releases": 0,
     "calendar": 0,
@@ -67,26 +67,26 @@
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1077 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1078 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
   "added_titles": {},
   "applied": {
-    "news_added": 3,
+    "news_added": 0,
     "mvs_added": 0,
     "music_releases_added": 0,
     "calendar_events_added": 0,
     "fashion_entries_added": 0,
     "awards_entries_added": 0,
-    "index_updated": true
+    "index_updated": false
   },
   "news_by_source": {
     "yna_culture": 1,
     "global_soompi": 3,
     "global_billboard": 3,
     "global_nme": 0,
-    "global_koreaherald": 4,
+    "global_koreaherald": 3,
     "global_joongang": 0,
     "global_scmp": 0,
     "global_forbes": 0,
