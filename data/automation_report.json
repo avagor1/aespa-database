@@ -1,31 +1,31 @@
 {
-  "checked_at": "2026-12-11T21:59:20.461776+00:00",
+  "checked_at": "2026-12-12T20:45:36.742800+00:00",
   "sources_ok": 24,
   "sources_total": 24,
   "source_status": {
     "awards_wiki_raw": "ok",
     "youtube_feed": "ok",
-    "weverse_shop": "ok",
     "global_soompi": "ok",
     "global_billboard": "ok",
     "weverse": "ok",
+    "global_koreaherald": "ok",
     "global_nme": "ok",
     "global_joongang": "ok",
-    "global_koreaherald": "ok",
-    "global_wwd": "ok",
-    "global_livenation": "ok",
-    "global_scmp": "ok",
-    "global_thr": "ok",
-    "jp_news": "ok",
     "jp_discography": "ok",
     "jp_schedule": "ok",
-    "global_vogue": "ok",
+    "weverse_shop": "ok",
+    "global_livenation": "ok",
+    "global_scmp": "ok",
     "global_warner": "ok",
     "global_sm": "ok",
+    "global_wwd": "ok",
+    "jp_news": "ok",
+    "global_vogue": "ok",
+    "yna_culture": "ok",
+    "global_thr": "ok",
     "global_fashion": "ok",
     "global_charts": "ok",
     "global_awards": "ok",
-    "yna_culture": "ok",
     "global_forbes": "ok"
   },
   "source_urls": {
@@ -56,7 +56,7 @@
   },
   "errors": [],
   "candidates": {
-    "news": 35,
+    "news": 34,
     "mvs": 0,
     "music_releases": 0,
     "calendar": 0,
@@ -67,19 +67,19 @@
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1080 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1081 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
   "added_titles": {},
   "applied": {
-    "news_added": 1,
+    "news_added": 0,
     "mvs_added": 0,
     "music_releases_added": 0,
     "calendar_events_added": 0,
     "fashion_entries_added": 0,
     "awards_entries_added": 0,
-    "index_updated": true
+    "index_updated": false
   },
   "news_by_source": {
     "yna_culture": 0,
@@ -96,7 +96,7 @@
     "global_livenation": 0,
     "global_sm": 0,
     "global_warner": 0,
-    "global_charts": 1,
+    "global_charts": 0,
     "global_awards": 0,
     "global_fashion": 0
   }
