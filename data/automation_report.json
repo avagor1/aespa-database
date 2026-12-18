@@ -1,31 +1,31 @@
 {
-  "checked_at": "2026-12-17T11:41:56.108047+00:00",
-  "sources_ok": 21,
+  "checked_at": "2026-12-18T11:21:03.951036+00:00",
+  "sources_ok": 23,
   "sources_total": 24,
   "source_status": {
     "awards_wiki_raw": "ok",
     "youtube_feed": "ok",
+    "weverse_shop": "ok",
     "global_billboard": "ok",
     "global_soompi": "ok",
-    "global_koreaherald": "error",
-    "jp_news": "ok",
-    "jp_discography": "ok",
     "global_joongang": "ok",
-    "weverse_shop": "ok",
+    "jp_news": "ok",
+    "global_nme": "ok",
+    "jp_schedule": "ok",
+    "global_koreaherald": "ok",
     "global_scmp": "ok",
+    "global_thr": "ok",
     "weverse": "ok",
     "global_livenation": "ok",
-    "global_thr": "ok",
-    "global_wwd": "error",
-    "jp_schedule": "ok",
-    "global_nme": "ok",
+    "global_wwd": "ok",
     "yna_culture": "ok",
+    "global_warner": "ok",
     "global_sm": "ok",
     "global_vogue": "ok",
-    "global_warner": "ok",
-    "global_charts": "ok",
-    "global_fashion": "error",
+    "global_charts": "error",
+    "global_fashion": "ok",
     "global_awards": "ok",
+    "jp_discography": "ok",
     "global_forbes": "ok"
   },
   "source_urls": {
@@ -56,20 +56,12 @@
   },
   "errors": [
     {
-      "source": "global_koreaherald",
-      "error": "Fetch failed after 1 attempts: https://news.google.com/rss/search?q=aespa+site%3Akoreaherald.com&hl=en-US&gl=US&ceid=US%3Aen: HTTP Error 429: Too Many Requests"
-    },
-    {
-      "source": "global_wwd",
-      "error": "Fetch failed after 1 attempts: https://news.google.com/rss/search?q=aespa+site%3Awwd.com&hl=en-US&gl=US&ceid=US%3Aen: HTTP Error 429: Too Many Requests"
-    },
-    {
-      "source": "global_fashion",
-      "error": "Fetch failed after 1 attempts: https://news.google.com/rss/search?q=aespa+(site%3Awkorea.com+OR+site%3Aelle.co.kr+OR+site%3Abusinessoffashion.com+OR+site%3Aprada.com+OR+site%3Agucci.com+OR+site%3Aloewe.com+OR+site%3Achanel.com+OR+site%3Aralphlauren.com+OR+site%3Amarkandlona.com)&hl=en-US&gl=US&ceid=US%3Aen: HTTP Error 429: Too Many Requests"
+      "source": "global_charts",
+      "error": "Fetch failed after 1 attempts: https://news.google.com/rss/search?q=aespa+(site%3Acirclechart.kr+OR+site%3Ahanteochart.com+OR+site%3Amelon.com)&hl=en-US&gl=US&ceid=US%3Aen: HTTP Error 429: Too Many Requests"
     }
   ],
   "candidates": {
-    "news": 25,
+    "news": 30,
     "mvs": 0,
     "music_releases": 0,
     "calendar": 0,
@@ -80,7 +72,7 @@
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1086 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1087 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
@@ -99,7 +91,7 @@
     "global_soompi": 3,
     "global_billboard": 1,
     "global_nme": 0,
-    "global_koreaherald": 0,
+    "global_koreaherald": 5,
     "global_joongang": 0,
     "global_scmp": 0,
     "global_forbes": 0,
