@@ -1,31 +1,31 @@
 {
-  "checked_at": "2026-12-28T14:20:54.549338+00:00",
+  "checked_at": "2026-12-29T13:33:47.189926+00:00",
   "sources_ok": 24,
   "sources_total": 24,
   "source_status": {
     "youtube_feed": "ok",
     "awards_wiki_raw": "ok",
-    "weverse_shop": "ok",
-    "global_joongang": "ok",
-    "global_billboard": "ok",
-    "global_koreaherald": "ok",
-    "weverse": "ok",
-    "global_nme": "ok",
     "global_soompi": "ok",
-    "global_livenation": "ok",
-    "global_thr": "ok",
-    "global_wwd": "ok",
+    "global_billboard": "ok",
+    "global_nme": "ok",
+    "global_koreaherald": "ok",
     "jp_news": "ok",
-    "jp_schedule": "ok",
+    "global_joongang": "ok",
+    "weverse_shop": "ok",
+    "weverse": "ok",
+    "global_wwd": "ok",
+    "global_livenation": "ok",
     "global_scmp": "ok",
+    "global_thr": "ok",
+    "jp_schedule": "ok",
+    "jp_discography": "ok",
     "global_vogue": "ok",
+    "yna_culture": "ok",
     "global_sm": "ok",
     "global_warner": "ok",
-    "global_fashion": "ok",
     "global_charts": "ok",
-    "yna_culture": "ok",
     "global_awards": "ok",
-    "jp_discography": "ok",
+    "global_fashion": "ok",
     "global_forbes": "ok"
   },
   "source_urls": {
@@ -67,7 +67,7 @@
     "music": [
       {
         "title": "aespa LIVE TOUR 2023 ‘SYNK : HYPER LINE' in JAPAN -Special Edition-",
-        "reason": "released 1097 days ago (limit 120); use --music-max-age-days 0 to backfill"
+        "reason": "released 1098 days ago (limit 120); use --music-max-age-days 0 to backfill"
       }
     ]
   },
